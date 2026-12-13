@@ -379,7 +379,7 @@ export function LoginForm({ externalFillRequest }: LoginFormProps) {
           <button
             type="button"
             onClick={() => switchPrincipal(principalType === "IAM_USER" ? "ROOT" : "IAM_USER")}
-            className="inline-flex h-[34px] w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#0972d3] bg-transparent px-4 text-[13px] font-bold text-[#0972d3] transition-colors hover:bg-[#f2f8fd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aws-primary)] dark:border-[#539fe5] dark:text-[#539fe5] dark:hover:bg-[#15283d]"
+            className="inline-flex h-[34px] w-full cursor-pointer items-center justify-center rounded-full border-[1.5px] border-[#0972d3] bg-transparent px-4 text-[13px] font-bold text-[#0972d3] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--aws-primary)] dark:border-[#539fe5] dark:text-[#539fe5]"
           >
             {principalType === "IAM_USER"
               ? "Sign in using root user email"
