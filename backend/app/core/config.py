@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _default_database_url() -> str:
+    # Vercel serverless functions have a read-only filesystem except /tmp.
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/route53.db"
+    return "sqlite:///./data/route53.db"
 
 
 class Settings(BaseSettings):
@@ -18,7 +26,7 @@ class Settings(BaseSettings):
     app_name: str = "AWS Route 53 Clone API"
     app_env: str = "development"
     api_v1_prefix: str = "/api/v1"
-    database_url: str = "sqlite:///./data/route53.db"
+    database_url: str = _default_database_url()
     session_secret_key: str = "dev-secret-change-in-production"
     session_cookie_name: str = "r53_session"
     session_cookie_secure: bool = False

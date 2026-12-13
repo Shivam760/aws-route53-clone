@@ -6,6 +6,10 @@ const backendInternalUrl =
 const nextConfig: NextConfig = {
   output: "standalone",
   async rewrites() {
+    // On Vercel Services, top-level vercel.json routes /api/* directly to the backend service.
+    if (process.env.VERCEL) {
+      return [];
+    }
     return [
       {
         source: "/api/v1/:path*",
