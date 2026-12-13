@@ -1,0 +1,43 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: route53-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      DATABASE_URL: sqlite:////app/data/route53.db
+      SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:-dev-change-in-production}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      DEMO_ACCOUNT_ID: ${DEMO_ACCOUNT_ID:-123456789012}
+      DEMO_ACCOUNT_ALIAS: ${DEMO_ACCOUNT_ALIAS:-acme-prod-dns}
+      DEMO_IAM_PASSWORD: ${DEMO_IAM_PASSWORD:-Route53DemoUser!}
+      DEMO_ROOT_PASSWORD: ${DEMO_ROOT_PASSWORD:-Route53DemoRoot!}
+    volumes:
+      - sqlite_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: route53-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_BASE: /api/v1
+      BACKEND_INTERNAL_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  sqlite_data:
