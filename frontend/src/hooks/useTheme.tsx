@@ -32,10 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         document.documentElement.setAttribute("data-theme", saved);
         return;
       }
-      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) {
-        setTheme("dark");
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
+      document.documentElement.setAttribute("data-theme", "light");
     } catch {
       // Storage unavailable
     }

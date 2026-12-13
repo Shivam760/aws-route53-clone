@@ -1,54 +1,23 @@
-import { ThemeToggleButton } from "@/components/layout/ThemeToggleButton";
 import { LoginExperience } from "@/features/auth/LoginExperience";
+import { LoginTopBar } from "@/features/auth/LoginTopBar";
 
 export default function LoginPage() {
   return (
     <div className="bg-aws-cubes flex min-h-screen flex-col overflow-x-clip">
-      {/* Top utility bar matching AWS Sign-In */}
-      <header className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pt-3 sm:px-8">
-        <div className="flex items-center justify-end gap-5 text-[13px] font-bold text-[var(--aws-primary)]">
-          <span className="hidden sm:inline">Sandbox mode</span>
-          <span className="hidden sm:inline-flex items-center gap-1">
-            <span>Multi-session disabled</span>
-            <span aria-hidden="true" className="text-[10px]">▼</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1">
-            <span>English</span>
-            <span aria-hidden="true" className="text-[10px]">▼</span>
-          </span>
-          <ThemeToggleButton tone="surface" />
-        </div>
+      {/* Top utility bar aligned to full top-right corner like AWS Sign-In */}
+      <header className="w-full">
+        <LoginTopBar />
 
-        {/* Centered AWS smile mark */}
-        <div className="mt-3 mb-6 flex justify-center">
-          <div
-            aria-label="AWS Route 53 Sandbox"
-            className="inline-flex flex-col items-center select-none"
-          >
-            <span className="text-[42px] font-extrabold leading-[0.92] tracking-tight text-[var(--aws-text-primary)]">
-              aws
-            </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 100 20"
-              className="mt-0.5 h-[20px] w-[100px]"
-              fill="none"
-            >
-              <path
-                d="M5 4 Q 50 19 91 6"
-                stroke="#ff9900"
-                strokeWidth="3.8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M83 2.5 L93.5 6 L87 14.5"
-                stroke="#ff9900"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+        {/* Centered AWS logo matching https://eu-north-1.signin.aws.amazon.com/ */}
+        <div className="mt-1 mb-4 flex justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/aws-logo.png"
+            alt="Amazon Web Services"
+            width={204}
+            height={118}
+            className="h-[118px] w-auto select-none brightness-[1.08] contrast-[1.08] mix-blend-multiply"
+          />
         </div>
       </header>
 
