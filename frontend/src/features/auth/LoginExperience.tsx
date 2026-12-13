@@ -70,7 +70,7 @@ export function LoginExperience() {
           <LoginForm externalFillRequest={fillRequest} />
         </Suspense>
 
-        <AwsPromoPanel onFillIamDemo={triggerIamDemo} />
+        <AwsPromoPanel />
       </div>
     </div>
   );

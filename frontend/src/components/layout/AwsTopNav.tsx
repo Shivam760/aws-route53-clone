@@ -5,19 +5,22 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   Bell,
+  Check,
   ChevronDown,
   Globe,
   Grid3x3,
   HelpCircle,
   LogOut,
   Menu,
+  Moon,
   Search,
   Settings,
+  Sun,
   TerminalSquare,
   UserCheck,
 } from "lucide-react";
-import { ThemeToggleButton } from "@/components/layout/ThemeToggleButton";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { useTheme } from "@/hooks/useTheme";
 
 export function AwsTopNav({
   onToggleMobileNav,
@@ -26,11 +29,13 @@ export function AwsTopNav({
 }) {
   const router = useRouter();
   const { user, account, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [globalOpen, setGlobalOpen] = useState(false);
   const [shellOpen, setShellOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
   const navRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -41,6 +46,7 @@ export function AwsTopNav({
     setHelpOpen(false);
     setGlobalOpen(false);
     setShellOpen(false);
+    setSettingsOpen(false);
   };
 
   useEffect(() => {
@@ -257,16 +263,70 @@ export function AwsTopNav({
           ) : null}
         </div>
 
-        <Link
-          href="/hosted-zones"
-          aria-label="Console settings"
-          title="Hosted zones"
-          className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded text-[#cbd5e1] hover:bg-white/10 hover:text-white"
-        >
-          <Settings className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Console settings"
+            aria-expanded={settingsOpen}
+            title="Settings"
+            onClick={() => {
+              const next = !settingsOpen;
+              closeAllMenus();
+              setSettingsOpen(next);
+            }}
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#cbd5e1] hover:bg-white/10 hover:text-white"
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+          </button>
 
-        <ThemeToggleButton />
+          {settingsOpen ? (
+            <div className="absolute top-9 right-0 z-40 w-60 rounded-[6px] border border-[var(--aws-border-default)] bg-[var(--aws-surface-bg)] p-2 text-[12px] text-[var(--aws-text-primary)] shadow-lg">
+              <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--aws-text-muted)]">
+                Visual mode
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (theme !== "light") toggleTheme();
+                  setSettingsOpen(false);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--aws-surface-alt)]"
+              >
+                <span className="flex items-center gap-2">
+                  <Sun className="h-3.5 w-3.5 text-[var(--aws-accent-aws)]" aria-hidden="true" />
+                  <span>Light mode</span>
+                </span>
+                {theme === "light" ? (
+                  <Check className="h-3.5 w-3.5 text-[var(--aws-primary)]" aria-hidden="true" />
+                ) : null}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (theme !== "dark") toggleTheme();
+                  setSettingsOpen(false);
+                }}
+                className="flex w-full cursor-pointer items-center justify-between rounded px-2 py-1.5 text-left hover:bg-[var(--aws-surface-alt)]"
+              >
+                <span className="flex items-center gap-2">
+                  <Moon className="h-3.5 w-3.5 text-[var(--aws-primary)]" aria-hidden="true" />
+                  <span>Dark mode</span>
+                </span>
+                {theme === "dark" ? (
+                  <Check className="h-3.5 w-3.5 text-[var(--aws-primary)]" aria-hidden="true" />
+                ) : null}
+              </button>
+              <div className="my-1.5 border-t border-[var(--aws-border-subtle)]" />
+              <Link
+                href="/hosted-zones"
+                onClick={() => setSettingsOpen(false)}
+                className="block rounded px-2 py-1.5 text-[var(--aws-text-secondary)] hover:bg-[var(--aws-surface-alt)] hover:text-[var(--aws-text-primary)]"
+              >
+                Hosted zones
+              </Link>
+            </div>
+          ) : null}
+        </div>
 
         <div className="relative border-l border-white/15 pl-2">
           <button
@@ -306,7 +366,7 @@ export function AwsTopNav({
           >
             <UserCheck className="h-3.5 w-3.5 text-[var(--aws-accent-aws)]" aria-hidden="true" />
             <span className="hidden sm:inline font-mono-tech">
-              {user?.username ?? "user"} @ {account?.account_alias ?? "sandbox"}
+              {user?.username ?? "user"}
             </span>
             <ChevronDown className="h-3.5 w-3.5 text-[#94a3b8]" aria-hidden="true" />
           </button>
