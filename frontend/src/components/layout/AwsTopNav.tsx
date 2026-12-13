@@ -12,6 +12,8 @@ import {
   LogOut,
   Menu,
   Search,
+  Settings,
+  TerminalSquare,
   UserCheck,
 } from "lucide-react";
 import { ThemeToggleButton } from "@/components/layout/ThemeToggleButton";
@@ -27,16 +29,24 @@ export function AwsTopNav({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [globalOpen, setGlobalOpen] = useState(false);
+  const [shellOpen, setShellOpen] = useState(false);
   const [globalQuery, setGlobalQuery] = useState("");
   const navRef = useRef<HTMLElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
+  const closeAllMenus = () => {
+    setAccountMenuOpen(false);
+    setServicesMenuOpen(false);
+    setHelpOpen(false);
+    setGlobalOpen(false);
+    setShellOpen(false);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setAccountMenuOpen(false);
-        setServicesMenuOpen(false);
-        setHelpOpen(false);
+        closeAllMenus();
       } else if (e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -44,9 +54,7 @@ export function AwsTopNav({
     };
     const handlePointerDown = (e: PointerEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setAccountMenuOpen(false);
-        setServicesMenuOpen(false);
-        setHelpOpen(false);
+        closeAllMenus();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -159,7 +167,7 @@ export function AwsTopNav({
           ) : null}
         </div>
 
-        <form onSubmit={handleGlobalSearch} className="relative hidden lg:block w-80 xl:w-96">
+        <form onSubmit={handleGlobalSearch} className="relative hidden lg:block w-80 xl:w-[440px]">
           <Search
             className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]"
             aria-hidden="true"
@@ -174,7 +182,7 @@ export function AwsTopNav({
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-8 w-full rounded-[4px] border border-[#414d5c] bg-[#161e2d] pr-14 pl-8 text-[12px] text-white placeholder:italic placeholder:text-[#94a3b8] focus-visible:outline-2 focus-visible:outline-[var(--aws-accent-aws)]"
+            className="h-8 w-full rounded-[6px] border border-[#5f6b7a] bg-[#0f141a] pr-14 pl-8 text-[12px] text-white placeholder:italic placeholder:text-[#94a3b8] focus-visible:outline-2 focus-visible:outline-[var(--aws-accent-aws)]"
           />
           <span
             aria-hidden="true"
@@ -185,7 +193,34 @@ export function AwsTopNav({
         </form>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 text-[12px]">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 text-[12px]">
+        <div className="relative hidden sm:block">
+          <button
+            type="button"
+            aria-label="CloudShell sandbox info"
+            aria-expanded={shellOpen}
+            title="CloudShell (Sandbox)"
+            onClick={() => {
+              const next = !shellOpen;
+              closeAllMenus();
+              setShellOpen(next);
+            }}
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#cbd5e1] hover:bg-white/10 hover:text-white"
+          >
+            <TerminalSquare className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          {shellOpen ? (
+            <div className="absolute top-9 right-0 z-40 w-64 rounded-[6px] border border-[var(--aws-border-default)] bg-[var(--aws-surface-bg)] p-3 text-[12px] text-[var(--aws-text-primary)] shadow-lg">
+              <p className="font-bold">Local Sandbox CLI</p>
+              <p className="mt-1 text-[var(--aws-text-secondary)]">
+                CloudShell is disabled in local sandbox mode. Use the Route 53 web console or
+                FastAPI <span className="font-mono-tech">/docs</span>.
+              </p>
+            </div>
+          ) : null}
+        </div>
+
         <Link
           href="/dashboard#notifications"
           aria-label="Notifications"
@@ -202,9 +237,9 @@ export function AwsTopNav({
             aria-expanded={helpOpen}
             title="Route 53 Sandbox info"
             onClick={() => {
-              setHelpOpen((prev) => !prev);
-              setAccountMenuOpen(false);
-              setServicesMenuOpen(false);
+              const next = !helpOpen;
+              closeAllMenus();
+              setHelpOpen(next);
             }}
             className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded text-[#cbd5e1] hover:bg-white/10 hover:text-white"
           >
@@ -222,14 +257,41 @@ export function AwsTopNav({
           ) : null}
         </div>
 
+        <Link
+          href="/hosted-zones"
+          aria-label="Console settings"
+          title="Hosted zones"
+          className="hidden md:inline-flex h-7 w-7 items-center justify-center rounded text-[#cbd5e1] hover:bg-white/10 hover:text-white"
+        >
+          <Settings className="h-4 w-4" aria-hidden="true" />
+        </Link>
+
         <ThemeToggleButton />
 
-        <div
-          className="flex items-center gap-1.5 rounded px-2 py-1 text-[#d5dbdb]"
-          title="Amazon Route 53 does not require region selection; DNS is a global service."
-        >
-          <Globe className="h-3.5 w-3.5 text-[#94a3b8]" aria-hidden="true" />
-          <span>Global</span>
+        <div className="relative border-l border-white/15 pl-2">
+          <button
+            type="button"
+            aria-expanded={globalOpen}
+            onClick={() => {
+              const next = !globalOpen;
+              closeAllMenus();
+              setGlobalOpen(next);
+            }}
+            className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-[#e2e8f0] hover:bg-white/10"
+          >
+            <Globe className="h-3.5 w-3.5 text-[#94a3b8]" aria-hidden="true" />
+            <span className="font-semibold">Global</span>
+            <ChevronDown className="h-3 w-3 text-[#94a3b8]" aria-hidden="true" />
+          </button>
+
+          {globalOpen ? (
+            <div className="absolute top-9 right-0 z-40 w-64 rounded-[6px] border border-[var(--aws-border-default)] bg-[var(--aws-surface-bg)] p-3 text-[12px] text-[var(--aws-text-primary)] shadow-lg">
+              <p className="font-bold">Global service</p>
+              <p className="mt-1 text-[var(--aws-text-secondary)]">
+                Amazon Route 53 does not require region selection; DNS is a global service.
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="relative border-l border-white/15 pl-2 sm:pl-4">
