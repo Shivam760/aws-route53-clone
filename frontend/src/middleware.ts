@@ -28,6 +28,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
+  runtime: "nodejs",
   matcher: [
     "/dashboard/:path*",
     "/hosted-zones/:path*",
