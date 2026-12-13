@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Database, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 import { AwsTopNav } from "@/components/layout/AwsTopNav";
 import { Route53Sidebar } from "@/components/layout/Route53Sidebar";
 import { Flashbar } from "@/components/ui/Flashbar";
@@ -37,12 +37,6 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
           <Link href="/hosted-zones" className="hidden sm:inline hover:text-white hover:underline">
             Hosted zones
           </Link>
-        </div>
-        <div className="flex items-center gap-3 text-[#94a3b8]">
-          <span className="inline-flex items-center gap-1">
-            <Database className="h-3 w-3 text-[#2ea043]" aria-hidden="true" />
-            <span>Route 53 Sandbox</span>
-          </span>
         </div>
       </footer>
     </div>
